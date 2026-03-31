@@ -1,0 +1,6 @@
+{
+  "openrouterApiKey": "sk-or-v1-your-api-key-here",
+  "openrouterModel": "qwen/qwen-turbo",
+  "spreadsheetId": "从 Sheet URL 中 /d/ 和 /edit 之间的部分",
+  "googleClientId": "your-client-id.apps.googleusercontent.com"
+}

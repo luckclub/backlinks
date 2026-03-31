@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backlink Publisher</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <h1>Backlink Publisher</h1>
+      <span class="version">v1.0</span>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="publish">发布</button>
+      <button class="tab" data-tab="config">配置</button>
+      <button class="tab" data-tab="logs">日志</button>
+    </nav>
+
+    <!-- Publish Panel -->
+    <div id="panel-publish" class="panel active">
+      <div id="publish-status" class="status-card">
+        <div class="status-indicator">
+          <span class="dot stopped"></span>
+          <span id="status-text">已停止</span>
+        </div>
+      </div>
+
+      <div id="publish-progress" class="progress-section" style="display:none;">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-stats">
+          <span>进度: <strong id="progress-count">0/0</strong></span>
+          <span style="color:var(--accent)">成功 <span id="stat-success">0</span></span>
+          <span style="color:var(--danger)">失败 <span id="stat-failed">0</span></span>
+          <span style="color:var(--text-muted)">跳过 <span id="stat-skipped">0</span></span>
+        </div>
+        <div id="current-task" class="current-task"></div>
+      </div>
+
+      <!-- Import Backlinks -->
+      <div class="section">
+        <h3>导入外链</h3>
+        <div class="form-group">
+          <input type="text" id="import-source" placeholder="粘贴来源 Sheet URL 或 ID">
+        </div>
+        <div class="form-row">
+          <button id="btn-import" class="btn btn-sm btn-primary">导入到发布记录</button>
+          <span id="import-status" class="status-badge"></span>
+        </div>
+      </div>
+
+      <!-- Site Selection -->
+      <div class="section">
+        <h3>选择发布网站</h3>
+        <div id="site-checkboxes" class="site-checkboxes">
+          <p class="hint">请先在配置页添加网站</p>
+        </div>
+      </div>
+
+      <!-- Mode Selection -->
+      <div class="section">
+        <label class="mode-switch">
+          <input type="checkbox" id="auto-submit-toggle" checked>
+          <span class="slider"></span>
+          <span class="mode-label">全自动模式（自动点击提交）</span>
+        </label>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="actions">
+        <button id="btn-start" class="btn btn-primary">开始发布</button>
+        <button id="btn-confirm" class="btn btn-primary" style="display:none;">提交</button>
+        <button id="btn-skip" class="btn" style="display:none;">继续</button>
+        <button id="btn-pause" class="btn btn-warning" style="display:none;">暂停</button>
+        <button id="btn-resume" class="btn btn-primary" style="display:none;">继续</button>
+        <button id="btn-stop" class="btn btn-danger" style="display:none;">停止</button>
+      </div>
+    </div>
+
+    <!-- Config Panel -->
+    <div id="panel-config" class="panel">
+      <!-- Google Sheets -->
+      <div class="section">
+        <h3>Google Sheets</h3>
+        <div class="form-group">
+          <label>Sheet ID</label>
+          <input type="text" id="config-sheet-id" placeholder="从 Sheet URL 中复制 ID">
+          <p class="hint">URL 中 /d/ 和 /edit 之间的部分</p>
+        </div>
+        <div class="form-row">
+          <button id="btn-connect-sheets" class="btn btn-sm">连接 Sheets</button>
+          <button id="btn-init-sheets" class="btn btn-sm">初始化表格</button>
+          <button id="btn-format-sheets" class="btn btn-sm">格式化表格</button>
+          <span id="sheets-status" class="status-badge"></span>
+        </div>
+      </div>
+
+      <!-- AI Provider -->
+      <div class="section">
+        <h3>AI 评论生成</h3>
+        <div class="form-group">
+          <label>AI 提供商</label>
+          <div class="provider-toggle">
+            <label class="provider-option">
+              <input type="radio" name="ai-provider" value="openrouter" checked>
+              <span>OpenRouter</span>
+            </label>
+            <label class="provider-option">
+              <input type="radio" name="ai-provider" value="gemini">
+              <span>Gemini 直连</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- OpenRouter config -->
+        <div id="openrouter-config">
+          <div class="form-group">
+            <label>OpenRouter API Key</label>
+            <input type="password" id="config-openrouter-key" placeholder="sk-or-...">
+            <p class="hint">从 openrouter.ai/keys 获取</p>
+          </div>
+          <div class="form-group">
+            <label>模型</label>
+            <select id="config-openrouter-model">
+              <optgroup label="推荐模型">
+                <option value="openai/gpt-oss-20b">OpenAI GPT-OSS 20B ($0.03/M)</option>
+                <option value="qwen/qwen-turbo">Qwen Turbo ($0.03/M)</option>
+                <option value="deepseek/deepseek-chat">DeepSeek Chat ($0.07/M · 最强)</option>
+              </optgroup>
+              <optgroup label="自定义">
+                <option value="custom">手动输入模型 ID...</option>
+              </optgroup>
+            </select>
+            <input type="text" id="config-openrouter-model-custom" placeholder="输入 OpenRouter 模型 ID" style="display:none;margin-top:6px;">
+            <p class="hint">免费模型有速率限制，适合测试</p>
+          </div>
+        </div>
+
+        <!-- Gemini direct config -->
+        <div id="gemini-config" style="display:none;">
+          <div class="form-group">
+            <label>Gemini API Key</label>
+            <input type="password" id="config-gemini-key" placeholder="AIzaSy...">
+            <p class="hint">从 aistudio.google.com/apikey 获取</p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <button id="btn-test-ai" class="btn btn-sm">测试连接</button>
+          <span id="ai-status" class="status-badge"></span>
+        </div>
+      </div>
+
+      <!-- My Sites -->
+      <div class="section">
+        <h3>我的网站
+          <span>
+            <button id="btn-sync-sites" class="btn btn-sm">从 Sheet 同步</button>
+            <button id="btn-add-site" class="btn btn-sm btn-primary">+ 添加</button>
+          </span>
+        </h3>
+        <p class="hint" style="margin-bottom:8px;">网站数据存储在 Google Sheet "我的网站" 表中，可直接在 Sheet 中编辑后点同步</p>
+        <div id="sites-list" class="sites-list"></div>
+      </div>
+
+      <!-- Rate Limit -->
+      <div class="section">
+        <h3>速率控制</h3>
+        <div class="form-group">
+          <label>最小间隔 (秒)</label>
+          <input type="number" id="config-min-delay" value="5" min="1" max="60">
+        </div>
+        <div class="form-group">
+          <label>最大间隔 (秒)</label>
+          <input type="number" id="config-max-delay" value="15" min="5" max="120">
+        </div>
+        <div class="form-group">
+          <label>每小时最大请求</label>
+          <input type="number" id="config-max-per-hour" value="120" min="10" max="500">
+        </div>
+      </div>
+
+      <button id="btn-save-config" class="btn btn-primary btn-full">保存配置</button>
+    </div>
+
+    <!-- Logs Panel -->
+    <div id="panel-logs" class="panel">
+      <div class="log-header">
+        <h3>运行日志</h3>
+        <button id="btn-clear-logs" class="btn btn-sm">清空</button>
+      </div>
+      <div id="log-container" class="log-container"></div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Site Modal -->
+  <div id="site-modal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <h3 id="modal-title">添加网站</h3>
+      <input type="hidden" id="site-edit-id">
+      <div class="form-group">
+        <label>网站名称</label>
+        <input type="text" id="site-name" placeholder="如 Bulk Image Generator">
+      </div>
+      <div class="form-group">
+        <label>网站 URL</label>
+        <input type="text" id="site-url" placeholder="https://example.com">
+      </div>
+      <div class="form-group">
+        <label>评论昵称</label>
+        <input type="text" id="site-nickname" placeholder="Your Name">
+      </div>
+      <div class="form-group">
+        <label>评论邮箱</label>
+        <input type="email" id="site-email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>网站描述（帮助 AI 理解上下文）</label>
+        <textarea id="site-description" placeholder="一个关于...的博客"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-save-site" class="btn btn-primary">保存</button>
+        <button id="btn-cancel-site" class="btn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
