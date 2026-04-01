@@ -109,11 +109,21 @@ export class GeminiService {
     siteName: string;
     commentFormat: 'html' | 'markdown' | 'plain';
   }): string {
+    // Randomly pick anchor text strategy to instruct AI
+    const anchorStrategies = [
+      `网站名称"${params.siteName}"`,
+      `根据网站功能描述提炼的1-3个词的功能短语（比如网站是图片压缩工具就用"image compression"，是代码格式化就用"code formatter"，以此类推，自己理解功能后提炼）`,
+      `一个描述使用场景的短语（比如"when processing images in bulk"、"for batch resizing"，结合网站功能和博客话题）`,
+      `一个自然融入句子的行动短语（比如"give it a try"、"worth bookmarking"、"handy for this"）`,
+      `从你写的评论正文中直接挑一个最适合做锚文本的词组（1-4个词，语义最相关的）`,
+    ];
+    const anchorInstruction = anchorStrategies[Math.floor(Math.random() * anchorStrategies.length)];
+
     let linkFormat: string;
     if (params.commentFormat === 'html') {
-      linkFormat = `<a href="${params.siteUrl}">锚文本</a>`;
+      linkFormat = `<a href="${params.siteUrl}">【锚文本】</a>`;
     } else if (params.commentFormat === 'markdown') {
-      linkFormat = `[锚文本](${params.siteUrl})`;
+      linkFormat = `[【锚文本】](${params.siteUrl})`;
     } else {
       linkFormat = params.siteUrl;
     }
@@ -131,8 +141,8 @@ export class GeminiService {
 要求：
 1. 语言：跟博客文章一致（英文博客写英文，德文写德文，以此类推）
 2. 对文章内容一句话带过即可，重点推荐我的网站
-3. 评论中必须包含一个链接，格式：${linkFormat}
-4. 锚文本每次随机变化，可以是：网站名称（${params.siteName}）、功能关键词、场景描述等，不要每次一样
+3. 评论中必须包含一个链接，格式：${linkFormat}，把【锚文本】替换成真正的锚文本
+4. 本次锚文本请使用：${anchorInstruction}
 5. 长短随机，有时一两句有时一段话，像真人
 6. 禁止套话开头（"Great post"、"好文章"、"Thanks for sharing"）
 7. 语气自然随意
