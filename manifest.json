@@ -1,6 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Backlink Publisher",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8WfH0sPqHF52C4vfcyLDjX6smINvkEBkG6FsOchkvyBf08ecSEI6oSnDEhIZWtVz7GmbOV0HUmR3NVFM4ivWVlEggm962JFIVwpoKR5fBqWlFNRQVASDheu8inQecf36Ui37A9dUic2BE8YOUqQZGgUR26+OtcqZSlPT++Bi5SjDUVmDIPGlTxO4gjqWl97M515d+jM/Y7QS8jQ6wgUBtZetyYeFIPTs0ZSWDI7MLI973rFjux3L1Nz5H1PXRxlxo/1hZnoxHE/wGkYounnZhyUG+YNkXC1OgWPxdP2n0W2TPHG2Q+76pIWIxbcS5C/PcEN6dBcP4k/C2KW23Si30wIDAQAB",
   "version": "1.0.0",
   "description": "博客评论外链自动发布工具",
 
